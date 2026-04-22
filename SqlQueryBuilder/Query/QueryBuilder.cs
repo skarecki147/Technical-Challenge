@@ -7,6 +7,7 @@ public class QueryBuilder
     private TableSource? _from;
     private readonly List<Column> _columns = [];
     private readonly List<JoinClause> _joins = [];
+    private WhereCondition? _where;
 
     public QueryBuilder From(string tableName, string? alias = null)
     {
@@ -59,6 +60,12 @@ public class QueryBuilder
         return this;
     }
 
+    public QueryBuilder Where(WhereCondition condition)
+    {
+        _where = condition;
+        return this;
+    }
+
     public string Build()
     {
         if (_from is null)
@@ -75,6 +82,9 @@ public class QueryBuilder
 
         foreach (var join in _joins)
             sb.AppendLine(join.ToSql());
+
+        if (_where is not null)
+            sb.AppendLine($"WHERE  {_where.ToSql()}");
 
         return sb.ToString().TrimEnd();
     }
